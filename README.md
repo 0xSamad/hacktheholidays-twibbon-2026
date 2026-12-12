@@ -1,6 +1,6 @@
 # Hack The Holidays CTF 2026 · Animated participant poster studio
 
-A standalone, Vercel-ready poster maker for Peshawar Pentesters. Participants add a photo and name to the supplied frozen-vault campaign artwork and download it as a looping **GIF**. The animation adds softly drifting snow and a pulsing cyan ring around the vault portrait.
+A standalone, Vercel-ready poster maker for Peshawar Pentesters. Participants add a photo and name to a winter-themed 4:5 poster and download it as a looping **GIF**. The animation adds softly drifting snow, glinting holiday lights, and a waving capture-the-flag pennant.
 
 **Event:** Saturday, 26 December 2026 · 8:00–11:00 PM PKT (15:00–18:00 UTC) · Online · Free · Individual.
 
@@ -34,6 +34,6 @@ Open http://127.0.0.1:5173. Use HTTP rather than opening `index.html` as a `file
 - `js/config.js`: event information and editable share caption.
 - `js/poster.js`: poster composition, crop geometry, animation, and GIF frame settings.
 - `js/gif.js` and `js/gif-worker.js`: local palette generation and GIF89a encoding.
-- `assets/`: supplied frozen-vault campaign poster, organizer and sponsor logos, registration QR, bundled Space Grotesk and DM Sans fonts, and their SIL Open Font licenses.
+- `assets/`: supplied organizer and sponsor logos, registration QR, bundled Space Grotesk and DM Sans fonts, and their SIL Open Font licenses.
 
 Sponsor logos remain the property of their owners. The QR code encodes the registration link above. Update both the URL and `assets/registration-qr.png` if the registration form changes.

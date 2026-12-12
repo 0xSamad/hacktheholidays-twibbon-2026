@@ -56,7 +56,7 @@ function update() {
   $('#name-count').textContent = `${nameInput.value.length} / 48`;
   poster.draw(currentPhase);
   const ready = controls();
-  if (!exporting) feedback(editorStatus, ready ? 'Your vault poster is ready to loop.' : 'Add your photo and name to make your poster.', ready ? 'success' : '');
+  if (!exporting) feedback(editorStatus, ready ? 'Your participant poster is ready to loop.' : 'Add your photo and name to make your poster.', ready ? 'success' : '');
 }
 
 nameInput.addEventListener('input', update);
@@ -161,7 +161,7 @@ async function makeGif() {
   context.imageSmoothingQuality = 'high';
   const frames = [];
   for (let frame = 0; frame < GIF.frames; frame++) {
-    feedback(editorStatus, `Lighting the vault… ${frame + 1} / ${GIF.frames}`);
+    feedback(editorStatus, `Lighting the holiday signal… ${frame + 1} / ${GIF.frames}`);
     poster.draw(frame / GIF.frames, GIF.width / SIZE.width, context);
     frames.push(context.getImageData(0, 0, GIF.width, GIF.height).data.buffer);
     await yieldFrame();
@@ -274,6 +274,6 @@ try {
   requestAnimationFrame(animate);
 } catch (error) {
   board.setAttribute('aria-busy', 'false');
-  $('#loading').textContent = 'Your vault frame couldn’t load. Refresh to try again.';
+  $('#loading').textContent = 'Your poster frame couldn’t load. Refresh to try again.';
   feedback(editorStatus, error.message, 'error');
 }
