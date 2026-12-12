@@ -1,11 +1,9 @@
 export const SIZE = Object.freeze({ width: 1080, height: 1350, scale: 1 });
-export const PHOTO = Object.freeze({ x: 280, y: 478, width: 520, height: 382, radius: 16 });
+export const PHOTO = Object.freeze({ x: 518, y: 648, width: 264, height: 264, radius: 132, centerX: 650, centerY: 780 });
 export const GIF = Object.freeze({ width: 720, height: 900, frames: 18, delay: 11 });
 
 const asset = (file) => new URL(`../assets/${file}`, import.meta.url).href;
-const NAVY = '#0f2c4c';
-const PAPER = '#fbf6ec';
-const CRIMSON = '#a92622';
+const ICE = '#9feaff';
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -30,13 +28,14 @@ export class Poster {
   }
 
   async init() {
-    const [, , organizer, cyberdefenders, webverse, apisec, hackinghub, qr] = await Promise.all([
+    const [, , artwork, cyberdefenders, webverse, apisec, hackinghub, qr] = await Promise.all([
       document.fonts.load('700 80px Space'), document.fonts.load('400 24px DM'),
-      loadImage(asset('organizer.png')), loadImage(asset('cyberdefenders.png')),
-      loadImage(asset('webverse-labs.png')), loadImage(asset('apisec-university.png')),
-      loadImage(asset('hacking-hub.png')), loadImage(asset('registration-qr.png')),
+      loadImage(asset('frozen-vault-poster.jpg')), loadImage(asset('cyberdefenders.png')),
+      loadImage(asset('webverse-labs.png')),
+      loadImage(asset('apisec-university.png')), loadImage(asset('hacking-hub.png')),
+      loadImage(asset('registration-qr.png')),
     ]);
-    this.images = { organizer, cyberdefenders, webverse, apisec, hackinghub, qr };
+    this.images = { artwork, cyberdefenders, webverse, apisec, hackinghub, qr };
     this.ready = true;
     this.draw(0);
   }
@@ -48,7 +47,7 @@ export class Poster {
     if (stroke) { c.strokeStyle = stroke; c.lineWidth = lineWidth; c.stroke(); c.lineWidth = 1; }
   }
 
-  text(text, x, y, size, color = NAVY, weight = 700, options = {}) {
+  text(text, x, y, size, color = '#f5fbff', weight = 700, options = {}) {
     const c = this.ctx;
     c.font = `${options.italic ? 'italic ' : ''}${weight} ${size}px ${options.font || 'Space'}, Arial, sans-serif`;
     c.fillStyle = color;
@@ -63,7 +62,7 @@ export class Poster {
     const c = this.ctx;
     let fitted = size;
     c.font = `${weight} ${fitted}px ${options.font || 'Space'}`;
-    while (c.measureText(text).width > width && fitted > 14) {
+    while (c.measureText(text).width > width && fitted > 13) {
       fitted -= 1;
       c.font = `${weight} ${fitted}px ${options.font || 'Space'}`;
     }
@@ -74,18 +73,6 @@ export class Poster {
     const c = this.ctx;
     c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
     c.strokeStyle = color; c.lineWidth = width; c.stroke(); c.lineWidth = 1;
-  }
-
-  star(x, y, radius, color, rotation = 0, alpha = 1) {
-    const c = this.ctx;
-    c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(rotation); c.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const r = i % 2 === 0 ? radius : radius * 0.18;
-      const a = i * Math.PI / 4 - Math.PI / 2;
-      const px = Math.cos(a) * r, py = Math.sin(a) * r;
-      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
-    }
-    c.closePath(); c.fillStyle = color; c.fill(); c.restore();
   }
 
   crop() {
@@ -107,9 +94,7 @@ export class Poster {
     const c = this.ctx;
     c.setTransform(scale, 0, 0, scale, 0, 0);
     c.clearRect(0, 0, SIZE.width, SIZE.height);
-    this.background(phase);
-    this.frameArt(phase);
-    this.header();
+    this.background();
     this.portrait(phase);
     this.eventDetails();
     this.sponsorRail();
@@ -117,213 +102,121 @@ export class Poster {
     this.ctx = previous;
   }
 
-  background(phase) {
+  background() {
     const c = this.ctx;
-    c.fillStyle = PAPER; c.fillRect(0, 0, SIZE.width, SIZE.height);
-    const wash = c.createLinearGradient(0, 150, 1080, 1030);
-    wash.addColorStop(0, '#ffffff'); wash.addColorStop(0.54, '#fbf6ec'); wash.addColorStop(1, '#f1eadc');
-    c.fillStyle = wash; c.fillRect(0, 120, 1080, 910);
-
-    // Snow-globe rings and faint circuit traces give the poster its winter-CTF setting.
-    c.save(); c.globalAlpha = 0.58;
-    c.strokeStyle = '#83b9c344'; c.lineWidth = 2;
-    for (const radius of [326, 366, 402]) {
-      c.beginPath(); c.arc(540, 696, radius, Math.PI * 1.03, Math.PI * 1.97); c.stroke();
-    }
-    c.restore();
-    this.line(58, 151, 175, 151, '#8bc5cf99', 2);
-    this.line(905, 151, 1022, 151, '#8bc5cf99', 2);
-    for (let i = 0; i < 18; i++) {
-      const y = 407 + i * 31;
-      const side = i % 2 ? 38 : 1042;
-      this.line(side, y, side + (i % 2 ? 20 : -20), y - 18, '#83b9c355', 2);
-      this.line(side + (i % 2 ? 20 : -20), y - 18, side + (i % 2 ? 34 : -34), y - 18, '#83b9c355', 2);
-      c.fillStyle = '#83b9c377'; c.beginPath(); c.arc(side + (i % 2 ? 34 : -34), y - 18, 3, 0, Math.PI * 2); c.fill();
-    }
-    this.stringLights(phase);
-  }
-
-  stringLights(phase) {
-    const c = this.ctx;
-    c.save();
-    c.beginPath(); c.moveTo(90, 164); c.bezierCurveTo(330, 188, 750, 188, 990, 164);
-    c.strokeStyle = '#73818a88'; c.lineWidth = 2; c.stroke();
-    const colors = [CRIMSON, '#e3a43a', '#63a8ad', '#fffdf7'];
-    for (let i = 0; i < 13; i++) {
-      const t = i / 12;
-      const x = 90 + 900 * t;
-      const y = 164 + Math.sin(t * Math.PI) * 24;
-      const pulse = 0.42 + (Math.sin(phase * Math.PI * 2 + i * 1.35) + 1) * 0.27;
-      c.globalAlpha = pulse;
-      c.shadowColor = colors[i % colors.length]; c.shadowBlur = 12 + pulse * 7;
-      c.fillStyle = colors[i % colors.length];
-      c.beginPath(); c.arc(x, y, 5.2, 0, Math.PI * 2); c.fill();
-      c.shadowBlur = 0;
-    }
-    c.restore();
-  }
-
-  frameArt(phase) {
-    const c = this.ctx;
-    // Winter lights glint around the frosted portrait plaque.
-    this.star(119, 384, 25, '#3b8793', phase * Math.PI * 2, 0.58 + Math.sin(phase * Math.PI * 2) * 0.18);
-    this.star(954, 385, 28, CRIMSON, -phase * Math.PI * 2, 0.42 + Math.cos(phase * Math.PI * 2) * 0.17);
-    this.star(139, 1000, 18, '#b38a40', phase * Math.PI * 2, 0.64 + Math.sin(phase * Math.PI * 2) * 0.15);
-    this.star(947, 1008, 17, '#3b8793', -phase * Math.PI * 2, 0.58 + Math.cos(phase * Math.PI * 2) * 0.15);
-  }
-
-  header() {
-    const c = this.ctx;
-    this.rounded(58, 42, 58, 58, 10, '#fffdf8', '#d7d0c3');
-    c.drawImage(this.images.organizer, 60, 44, 54, 54);
-    this.text('PESHAWAR', 130, 67, 20, NAVY, 700, { spacing: 0.7 });
-    this.text('PENTESTERS', 130, 90, 20, NAVY, 700, { spacing: 0.7 });
-    this.text('WINTER CTF · 2026', 1022, 76, 15, NAVY, 700, { align: 'right', spacing: 1.8 });
-    this.line(58, 125, 1022, 125, '#0f2c4c35');
-
-    this.text('HACK THE', 60, 266, 77, NAVY, 700, { spacing: -3.8 });
-    this.text('HOLIDAYS', 58, 352, 91, NAVY, 700, { spacing: -4.6 });
-    this.rounded(773, 284, 249, 71, 8, CRIMSON);
-    this.text('CTF 2026', 897, 332, 33, PAPER, 700, { align: 'center', spacing: 1.6 });
-    this.text('CRACK THE CODE. UNWRAP THE FLAG.', 60, 390, 18, '#35536a', 500, { spacing: 1.25 });
+    c.drawImage(this.images.artwork, 0, 0, SIZE.width, SIZE.height);
   }
 
   portrait(phase) {
     const c = this.ctx;
-    c.save(); c.shadowColor = '#0f2c4c20'; c.shadowBlur = 30; c.shadowOffsetY = 15;
-    this.rounded(230, 418, 620, 608, 24, '#fffdf8'); c.restore();
-    this.rounded(230, 418, 620, 608, 24, null, '#0f2c4c50', 2);
-    this.rounded(230, 418, 620, 9, 5, '#5d9aa2');
+    const { centerX, centerY, radius } = PHOTO;
+    const pulse = (Math.sin(phase * Math.PI * 2) + 1) / 2;
 
-    this.text('PARTICIPANT  /  WINTER ’26', 280, 457, 14, NAVY, 700, { spacing: 1.2 });
-    this.text('LIVE FROM YOUR LOCAL SNOWBANK', 800, 457, 11, '#547184', 700, { align: 'right', spacing: 0.4 });
+    // Set the portrait into the vault's central dial and let its cyan rim breathe.
+    c.save();
+    c.shadowColor = '#5edfff'; c.shadowBlur = 23 + pulse * 20;
+    c.beginPath(); c.arc(centerX, centerY, radius + 17, 0, Math.PI * 2);
+    c.fillStyle = '#071729'; c.fill();
+    c.lineWidth = 12; c.strokeStyle = `rgba(146, 235, 255, ${0.72 + pulse * 0.25})`; c.stroke();
+    c.shadowBlur = 0; c.lineWidth = 2; c.strokeStyle = '#f3fcff';
+    c.beginPath(); c.arc(centerX, centerY, radius + 7, 0, Math.PI * 2); c.stroke();
+    c.restore();
 
-    c.save(); c.shadowColor = '#0f2c4c36'; c.shadowBlur = 15; c.shadowOffsetY = 5;
-    this.rounded(PHOTO.x - 7, PHOTO.y - 7, PHOTO.width + 14, PHOTO.height + 14, PHOTO.radius + 7, '#d8e8e8'); c.restore();
-    c.save(); c.beginPath(); c.roundRect(PHOTO.x, PHOTO.y, PHOTO.width, PHOTO.height, PHOTO.radius); c.clip();
+    c.save(); c.beginPath(); c.arc(centerX, centerY, radius, 0, Math.PI * 2); c.clip();
     if (this.photo) {
       const crop = this.crop();
-      c.fillStyle = '#dde5e2'; c.fillRect(PHOTO.x, PHOTO.y, PHOTO.width, PHOTO.height);
+      c.fillStyle = '#142d43'; c.fillRect(PHOTO.x, PHOTO.y, PHOTO.width, PHOTO.height);
       c.drawImage(this.photo, crop.x, crop.y, crop.width, crop.height);
-    } else this.placeholder();
+    } else this.placeholder(phase);
     c.restore();
-    this.rounded(PHOTO.x, PHOTO.y, PHOTO.width, PHOTO.height, PHOTO.radius, null, '#fffdf9', 4);
 
-    const lines = this.nameLines(this.name.trim() || 'YOUR NAME', 410, 41);
-    lines.slice(0, 2).forEach((line, i) => this.fitText(line, 280, 914 + i * 40, 410, 41, NAVY, 700, { spacing: -0.8 }));
-    this.fitText(this.title.trim() || 'HACK THE HOLIDAYS PARTICIPANT', 281, lines.length > 1 ? 994 : 962, 410, 17, '#597082', 500, { font: 'DM' });
-    c.imageSmoothingEnabled = false;
-    c.drawImage(this.images.qr, 727, 905, 75, 75);
-    c.imageSmoothingEnabled = true;
-    this.text('GET IN THE GAME', 765, 998, 10, NAVY, 700, { align: 'center', spacing: 0.45 });
-    this.line(278, 1000, 702, 1000, '#0f2c4c20');
-    this.flagCharm(phase);
+    c.save(); c.lineWidth = 2.5; c.strokeStyle = '#f6fdff';
+    c.beginPath(); c.arc(centerX, centerY, radius, 0, Math.PI * 2); c.stroke(); c.restore();
+    this.participantPlaque();
   }
 
-  flagCharm(phase) {
+  placeholder(phase) {
     const c = this.ctx;
-    c.save(); c.translate(881, 744); c.rotate(Math.sin(phase * Math.PI * 2) * 0.04);
-    c.strokeStyle = '#0f2c4c'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -64); c.lineTo(0, 67); c.stroke();
-    c.beginPath(); c.moveTo(1, -59); c.quadraticCurveTo(29, -74 + Math.sin(phase * Math.PI * 2) * 8, 62, -53);
-    c.lineTo(43, -31); c.lineTo(63, -11); c.quadraticCurveTo(29, -3, 1, -25); c.closePath();
-    c.fillStyle = CRIMSON; c.fill(); c.strokeStyle = '#fffdf8'; c.lineWidth = 2; c.stroke();
-    this.star(31, -39, 7, PAPER, 0, 0.8);
-    c.restore();
-  }
-
-  placeholder() {
-    const c = this.ctx;
+    const { centerX, centerY, radius } = PHOTO;
+    const glow = (Math.sin(phase * Math.PI * 2) + 1) / 2;
     const fill = c.createLinearGradient(PHOTO.x, PHOTO.y, PHOTO.x + PHOTO.width, PHOTO.y + PHOTO.height);
-    fill.addColorStop(0, '#d7e7e3'); fill.addColorStop(0.5, '#c2d8d8'); fill.addColorStop(1, '#e5ddd0');
+    fill.addColorStop(0, '#06172d'); fill.addColorStop(0.55, '#145079'); fill.addColorStop(1, '#071729');
     c.fillStyle = fill; c.fillRect(PHOTO.x, PHOTO.y, PHOTO.width, PHOTO.height);
-    c.save(); c.strokeStyle = '#fffdf880'; c.lineWidth = 2;
-    for (let r = 140; r <= 330; r += 50) { c.beginPath(); c.arc(540, 663, r, Math.PI, Math.PI * 2); c.stroke(); }
-    c.fillStyle = '#0f2c4c15'; c.beginPath(); c.arc(540, 612, 61, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(540, 777, 138, 106, 0, 0, Math.PI * 2); c.fill();
+    c.save(); c.globalAlpha = 0.28 + glow * 0.13; c.strokeStyle = ICE; c.lineWidth = 1.5;
+    for (let r = 48; r <= radius; r += 29) { c.beginPath(); c.arc(centerX, centerY, r, 0, Math.PI * 2); c.stroke(); }
     c.restore();
-    this.text('YOUR PHOTO, IN THE GLOW.', 540, 535, 15, '#35536a', 700, { align: 'center', spacing: 1.55 });
-    this.rounded(435, 620, 210, 45, 22, '#0f2c4c', '#ffffff55');
-    this.text('ADD YOUR PORTRAIT', 540, 649, 16, PAPER, 700, { align: 'center', spacing: 0.7 });
-    for (let i = 0; i < 9; i++) {
-      const angle = Math.PI + i * Math.PI / 8;
-      const x = 540 + Math.cos(angle) * 212, y = 675 + Math.sin(angle) * 212;
-      this.star(x, y, 7, i % 2 ? '#fffdf9' : '#6fa4ac', i * 0.3, 0.72);
-    }
+    c.fillStyle = '#d9f4ff29'; c.beginPath(); c.arc(centerX, centerY - 30, 32, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(centerX, centerY + 63, 71, 54, 0, 0, Math.PI * 2); c.fill();
+    this.text('YOUR PHOTO', centerX, centerY - 3, 16, '#f5fbff', 700, { align: 'center', spacing: 1.2 });
+    this.text('IN THE FROZEN VAULT', centerX, centerY + 21, 9, '#a9eaff', 700, { align: 'center', spacing: 1 });
+  }
+
+  participantPlaque() {
+    const c = this.ctx;
+    c.save(); c.shadowColor = '#000a'; c.shadowBlur = 17; c.shadowOffsetY = 5;
+    this.rounded(428, 930, 444, 108, 13, '#071729f2', '#8fe8ff', 2); c.restore();
+    this.rounded(435, 937, 430, 94, 9, null, '#e7faff55', 1);
+    this.text('PARTICIPANT', 454, 960, 10, '#9feaff', 700, { spacing: 1.8 });
+    this.fitText(this.name.trim() || 'YOUR NAME', 454, 994, 305, 31, '#ffffff', 700, { spacing: -0.35 });
+    this.fitText(this.title.trim() || 'HACK THE HOLIDAYS CTF 2026', 455, 1018, 305, 14, '#c9e9f6', 500, { font: 'DM' });
+    c.imageSmoothingEnabled = false;
+    c.drawImage(this.images.qr, 777, 944, 68, 68);
+    c.imageSmoothingEnabled = true;
+    this.text('REGISTER', 811, 1024, 8, '#d7f6ff', 700, { align: 'center', spacing: 0.8 });
   }
 
   eventDetails() {
     const c = this.ctx;
-    this.rounded(58, 1060, 964, 119, 15, NAVY);
-    this.rounded(58, 1060, 12, 119, 6, CRIMSON);
-    this.text('26', 91, 1137, 58, PAPER, 700, { spacing: -2.4 });
-    this.text('DECEMBER 2026', 164, 1109, 17, '#d7e5e4', 700, { spacing: 0.7 });
-    this.text('SATURDAY', 164, 1140, 14, '#a4cbd0', 500, { spacing: 1.6 });
-    this.line(355, 1083, 355, 1156, '#ffffff43');
-    this.text('8–11 PM PKT', 391, 1114, 28, '#fff5d7', 700, { spacing: -0.5 });
-    this.text('15:00–18:00 UTC  ·  THREE HOURS', 392, 1143, 14, '#c8d8df', 500, { spacing: 0.2 });
-    this.line(723, 1083, 723, 1156, '#ffffff43');
-    this.text('ONLINE', 758, 1115, 22, PAPER, 700, { spacing: 1 });
-    this.text('FREE  ·  INDIVIDUAL', 758, 1143, 14, '#c8d8df', 500, { spacing: 0.2 });
+    // Keep the campaign's original vault slogan; replace its old footer with a participant-safe event and sponsor rail.
+    const footer = c.createLinearGradient(0, 1184, 0, 1350);
+    footer.addColorStop(0, '#071729f7'); footer.addColorStop(1, '#030d1b');
+    c.fillStyle = footer; c.fillRect(0, 1184, SIZE.width, 166);
+    this.line(64, 1185, 1016, 1185, '#8fe8ff74', 1);
+    this.text('26 DECEMBER 2026', 64, 1224, 24, '#f5fbff', 700, { spacing: -0.3 });
+    this.text('ONLINE  ·  FREE  ·  INDIVIDUAL', 64, 1252, 12, '#9feaff', 700, { spacing: 0.85 });
+    this.text('8–11 PM PKT', 1016, 1224, 24, '#f5fbff', 700, { align: 'right', spacing: -0.3 });
+    this.text('15:00–18:00 UTC  ·  THREE HOURS', 1016, 1252, 12, '#9feaff', 700, { align: 'right', spacing: 0.45 });
+    this.line(64, 1270, 1016, 1270, '#b4d9eb45', 1);
   }
 
   sponsorRail() {
     const c = this.ctx;
-    this.text('POWERED BY PEOPLE WHO BACK THE NEXT FLAG', 58, 1215, 13, NAVY, 700, { spacing: 1.15 });
-    this.line(58, 1231, 1022, 1231, '#0f2c4c35');
-    const groups = [
-      { x: 181, level: 'GOLD', image: this.images.cyberdefenders, label: ['CYBER', 'DEFENDERS'], type: 'square' },
-      { x: 420, level: 'PLATINUM', image: this.images.webverse, label: ['WEBVERSE', 'LABS'], type: 'square' },
-      { x: 660, level: 'PLATINUM', image: this.images.apisec, label: null, type: 'wide' },
-      { x: 900, level: 'PLATINUM', image: this.images.hackinghub, label: null, type: 'wide' },
-    ];
-    groups.forEach((sponsor, index) => {
-      if (index) this.line(300 + (index - 1) * 240, 1245, 300 + (index - 1) * 240, 1320, '#0f2c4c25');
-      this.text(sponsor.level, sponsor.x, 1254, 10, index ? '#748794' : CRIMSON, 700, { align: 'center', spacing: 1.2 });
-      if (sponsor.type === 'square') {
-        c.drawImage(sponsor.image, sponsor.x - 91, 1266, 51, 51);
-        this.text(sponsor.label[0], sponsor.x - 32, 1288, 13, NAVY, 700, { spacing: 0.1 });
-        this.text(sponsor.label[1], sponsor.x - 32, 1305, 13, NAVY, 700, { spacing: 0.1 });
-      } else {
-        const maxW = index === 2 ? 150 : 164;
-        const maxH = 55;
-        const ratio = Math.min(maxW / sponsor.image.width, maxH / sponsor.image.height);
-        const w = sponsor.image.width * ratio, h = sponsor.image.height * ratio;
-        c.drawImage(sponsor.image, sponsor.x - w / 2, 1289 - h / 2, w, h);
-      }
-    });
-    this.text('PESHAWAR PENTESTERS · HACK THE HOLIDAYS CTF 2026', 540, 1340, 11, '#547184', 500, { align: 'center', spacing: 0.7 });
+    this.text('SUPPORTED BY', 64, 1287, 8, '#7fb6d0', 700, { spacing: 1.7 });
+
+    c.drawImage(this.images.cyberdefenders, 64, 1288, 59, 59);
+    this.text('CYBER', 132, 1313, 13, '#f1faff', 700, { spacing: 0.4 });
+    this.text('DEFENDERS', 132, 1331, 13, '#f1faff', 700, { spacing: 0.4 });
+    this.line(280, 1292, 280, 1341, '#b4d9eb45');
+
+    c.drawImage(this.images.webverse, 310, 1287, 60, 60);
+    this.text('WEBVERSE', 379, 1313, 13, '#f1faff', 700, { spacing: 0.25 });
+    this.text('LABS', 379, 1331, 13, '#f1faff', 700, { spacing: 0.5 });
+    this.line(530, 1292, 530, 1341, '#b4d9eb45');
+
+    const apiScale = Math.min(190 / this.images.apisec.width, 52 / this.images.apisec.height);
+    const apiWidth = this.images.apisec.width * apiScale, apiHeight = this.images.apisec.height * apiScale;
+    c.drawImage(this.images.apisec, 660 - apiWidth / 2, 1318 - apiHeight / 2, apiWidth, apiHeight);
+    this.line(790, 1292, 790, 1341, '#b4d9eb45');
+
+    const hubScale = Math.min(218 / this.images.hackinghub.width, 51 / this.images.hackinghub.height);
+    const hubWidth = this.images.hackinghub.width * hubScale, hubHeight = this.images.hackinghub.height * hubScale;
+    c.drawImage(this.images.hackinghub, 910 - hubWidth / 2, 1318 - hubHeight / 2, hubWidth, hubHeight);
   }
 
   snow(phase) {
     const c = this.ctx;
     c.save();
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 34; i++) {
       const seed = i * 12.9898 + 78.233;
-      const baseX = ((Math.sin(seed) * 43758.5453) % 1 + 1) % 1 * 1080;
-      const baseY = ((Math.sin(seed * 1.72) * 24634.6345) % 1 + 1) % 1 * 1340;
+      const baseX = ((Math.sin(seed) * 43758.5453) % 1 + 1) % 1 * SIZE.width;
+      const baseY = ((Math.sin(seed * 1.72) * 24634.6345) % 1 + 1) % 1 * SIZE.height;
       const drift = phase * Math.PI * 2 + i * 1.618;
-      const x = baseX + Math.sin(drift) * (8 + (i % 4) * 2);
-      const y = baseY + Math.cos(drift) * (15 + (i % 5) * 4);
-      const radius = 1.2 + (i % 3) * 0.6;
-      c.globalAlpha = 0.24 + (Math.sin(drift) + 1) * 0.17;
-      c.fillStyle = i % 5 === 0 ? '#ffffff' : '#6da9b4';
-      c.beginPath(); c.arc(x, y, radius, 0, Math.PI * 2); c.fill();
+      const x = baseX + Math.sin(drift) * (5 + (i % 4) * 2);
+      const y = baseY + Math.cos(drift) * (10 + (i % 5) * 3);
+      c.globalAlpha = 0.17 + (Math.sin(drift) + 1) * 0.12;
+      c.fillStyle = i % 5 === 0 ? '#f6fdff' : '#94e3fa';
+      c.beginPath(); c.arc(x, y, 1.2 + (i % 3) * 0.55, 0, Math.PI * 2); c.fill();
     }
     c.restore();
-  }
-
-  nameLines(name, width, size) {
-    const c = this.ctx;
-    c.font = `700 ${size}px Space`;
-    if (c.measureText(name).width <= width) return [name];
-    const words = name.split(/\s+/);
-    if (words.length < 2) return [name];
-    let split = 1, best = Infinity;
-    for (let i = 1; i < words.length; i++) {
-      const left = c.measureText(words.slice(0, i).join(' ')).width;
-      const right = c.measureText(words.slice(i).join(' ')).width;
-      if (Math.max(left, right) < best) { best = Math.max(left, right); split = i; }
-    }
-    return [words.slice(0, split).join(' '), words.slice(split).join(' ')];
   }
 }

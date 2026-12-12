@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf6ec">
-  <meta name="description" content="Make your animated participant poster for Hack The Holidays CTF 2026. Add your photo and name, then share the winter challenge.">
-  <meta property="og:title" content="Make your mark. | Hack The Holidays CTF 2026">
-  <meta property="og:description" content="Create a looping winter poster for Hack The Holidays CTF 2026. 26 December · 8–11 PM PKT · Online · Free.">
+  <meta name="theme-color" content="#071729">
+  <meta name="description" content="Make your animated participant poster for Hack The Holidays CTF 2026. Add your photo and name, then join the frozen vault challenge.">
+  <meta property="og:title" content="Hack The Holidays CTF 2026 · Participant poster">
+  <meta property="og:description" content="Create a looping frozen-vault poster for Hack The Holidays CTF 2026. 26 December · 8–11 PM PKT · Online · Free.">
   <meta property="og:type" content="website">
-  <title>Make your mark. | Hack The Holidays CTF 2026</title>
+  <title>Hack The Holidays CTF 2026 · Participant poster</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,7 +30,7 @@
       <img src="/assets/organizer.png" alt="" width="48" height="48">
       <span>PESHAWAR<br>PENTESTERS</span>
     </a>
-    <span class="edition">HACK THE HOLIDAYS <span>2026</span></span>
+    <span class="edition">HACK THE HOLIDAYS <span>CTF 2026</span></span>
     <nav class="header-nav" aria-label="Event links">
       <a href="https://www.linkedin.com/company/peshawar-pentesters/" target="_blank" rel="noopener noreferrer">Follow the organizers <svg class="icon"><use href="#arrow"/></svg></a>
       <a class="register-link" data-event-link="registration" href="https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec" target="_blank" rel="noopener noreferrer">Register free <svg class="icon"><use href="#arrow"/></svg></a>
@@ -40,9 +40,9 @@
   <main class="shell">
     <section class="intro" aria-labelledby="page-title">
       <div class="intro-copy">
-        <p class="eyebrow"><span class="status-dot"></span> YOUR OFFICIAL WINTER PARTICIPANT POSTER</p>
-        <h1 id="page-title">Make a little<br><span>winter noise.</span><svg class="title-spark" viewBox="0 0 80 80" aria-hidden="true"><path d="m40 0 7 27 24-13-13 24 22 5-27 6 13 23-24-14-6 22-5-27L8 66l15-24L0 36l27-5L14 8l24 15Z"/></svg></h1>
-        <p class="intro-description">Put your face on the board. Catch a flag in the snow.<br>Make it yours, then share the signal.</p>
+        <p class="eyebrow"><span class="status-dot"></span> OFFICIAL PARTICIPANT POSTER</p>
+        <h1 id="page-title">HACK THE<br><span>HOLIDAYS CTF 2026</span><svg class="title-spark" viewBox="0 0 80 80" aria-hidden="true"><path d="m40 0 7 27 24-13-13 24 22 5-27 6 13 23-24-14-6 22-5-27L8 66l15-24L0 36l27-5L14 8l24 15Z"/></svg></h1>
+        <p class="intro-description">Step into the frozen vault. Put yourself at the center<br>of the challenge, then share your entry.</p>
       </div>
       <div class="event-stamp" aria-label="Event details">
         <span class="stamp-label">SAVE YOUR EVENING</span>
@@ -54,17 +54,17 @@
 
     <section id="editor" class="studio" aria-label="Participant poster editor">
       <div class="preview-column">
-        <div class="panel-heading"><span><i></i> YOUR POSTER, IN MOTION</span><span>LOOPING GIF / 4:5</span></div>
+        <div class="panel-heading"><span><i></i> YOUR POSTER, IN MOTION</span><span>FROZEN VAULT / LOOPING GIF</span></div>
         <div class="poster-board" id="poster-board" aria-busy="true">
           <canvas id="poster" width="1080" height="1350" aria-label="Your animated Hack The Holidays participant poster. Add a photo and name to personalize it." tabindex="0"></canvas>
-          <div id="loading" class="loading-state" role="status">Warming up the winter signal…</div>
+          <div id="loading" class="loading-state" role="status">Opening the frozen vault…</div>
         </div>
-        <div class="preview-note"><span>Snowfall, winter lights, one looping flag.</span><span class="quality-label">720 × 900 PX · GIF</span></div>
+        <div class="preview-note"><span>Frozen vault art, soft snowfall, a pulsing dial.</span><span class="quality-label">720 × 900 PX · GIF</span></div>
       </div>
 
       <div class="editor-column">
         <section class="editor-card" aria-labelledby="personalize-title">
-          <div class="card-title"><span class="step">01</span><h2 id="personalize-title">Make it yours.</h2><span class="small-star" aria-hidden="true">✳</span></div>
+          <div class="card-title"><span class="step">01</span><h2 id="personalize-title">Enter the vault.</h2><span class="small-star" aria-hidden="true">✳</span></div>
           <div class="field">
             <label class="field-label" for="photo">Your photo</label>
             <label class="upload-area" id="upload-area" for="photo">
@@ -94,15 +94,15 @@
             <button id="reset-photo" class="text-button" type="button"><svg class="icon"><use href="#reset-icon"/></svg> Reset photo position</button>
           </fieldset>
           <div class="download-section">
-            <div class="label-row"><span class="field-label">A little motion for your feed</span><span class="format-pill">ANIMATED GIF</span></div>
-            <button id="download" class="button button-primary" type="button" disabled>Make my winter GIF <svg class="icon"><use href="#download-icon"/></svg></button>
+            <div class="label-row"><span class="field-label">Animate your vault entry</span><span class="format-pill">ANIMATED GIF</span></div>
+            <button id="download" class="button button-primary" type="button" disabled>Download my CTF GIF <svg class="icon"><use href="#download-icon"/></svg></button>
             <p id="editor-status" class="feedback" role="status" aria-live="polite">Add your photo and name to make your poster.</p>
           </div>
         </section>
 
         <section class="share-card" aria-labelledby="share-title">
-          <div class="card-title"><span class="step">02</span><h2 id="share-title">Send the signal.</h2></div>
-          <p>Your animated poster. Your announcement. Invite your crew to meet you on the scoreboard.</p>
+          <div class="card-title"><span class="step">02</span><h2 id="share-title">Share your entry.</h2></div>
+          <p>Your animated vault poster. Your announcement. Invite your crew to take on the frozen challenge.</p>
           <details id="caption-details"><summary>View & edit your caption <svg class="icon"><use href="#plus-icon"/></svg></summary><label class="sr-only" for="caption">Social post caption</label><textarea id="caption" rows="13" spellcheck="true"></textarea></details>
           <div class="share-actions"><button id="copy-caption" class="button button-light" type="button"><svg class="icon"><use href="#copy-icon"/></svg> Copy caption</button><a class="button button-dark" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer">Open LinkedIn <svg class="icon"><use href="#arrow"/></svg></a></div>
           <button id="share-device" class="text-button" type="button" hidden disabled>Share GIF through your device <svg class="icon"><use href="#arrow"/></svg></button>
@@ -114,16 +114,16 @@
     </section>
 
     <section class="sponsors" aria-labelledby="sponsor-title">
-      <div><p class="eyebrow" id="sponsor-title">THE CREW BEHIND THE CHALLENGE</p><p>Cold hands. Sharp minds. Good company.</p></div>
+      <div><p class="eyebrow" id="sponsor-title">POWERING THE CHALLENGE</p><p>Four teams backing the next flag.</p></div>
       <div class="sponsor-list">
-        <div class="sponsor"><span class="sponsor-level">GOLD</span><span class="sponsor-lockup"><img src="/assets/cyberdefenders.png" alt="" width="42" height="42"><strong>CYBER<br>DEFENDERS</strong></span></div>
-        <div class="sponsor"><span class="sponsor-level">PLATINUM</span><span class="sponsor-lockup"><img src="/assets/webverse-labs.png" alt="" width="42" height="42"><strong>WEBVERSE<br>LABS</strong></span></div>
-        <div class="sponsor api"><span class="sponsor-level">PLATINUM</span><img src="/assets/apisec-university.png" alt="APIsec University" width="132" height="50"></div>
-        <div class="sponsor hub"><span class="sponsor-level">PLATINUM</span><img src="/assets/hacking-hub.png" alt="HackingHub" width="142" height="34"></div>
+        <div class="sponsor"><span class="sponsor-lockup"><img src="/assets/cyberdefenders.png" alt="" width="58" height="58"><strong>CYBER<br>DEFENDERS</strong></span></div>
+        <div class="sponsor"><span class="sponsor-lockup"><img src="/assets/webverse-labs.png" alt="" width="58" height="58"><strong>WEBVERSE<br>LABS</strong></span></div>
+        <div class="sponsor api"><img src="/assets/apisec-university.png" alt="APIsec University" width="178" height="68"></div>
+        <div class="sponsor hub"><img src="/assets/hacking-hub.png" alt="HackingHub" width="190" height="48"></div>
       </div>
     </section>
   </main>
-  <footer class="site-footer shell"><span>© 2026 Peshawar Pentesters</span><span>Crack the code. Unwrap the flag.</span><a data-event-link="registration" href="https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec" target="_blank" rel="noopener noreferrer">Join the winter challenge <svg class="icon"><use href="#arrow"/></svg></a></footer>
+  <footer class="site-footer shell"><span>© 2026 Peshawar Pentesters</span><span>Crack the code. Unwrap the flag.</span><a data-event-link="registration" href="https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec" target="_blank" rel="noopener noreferrer">Join the vault challenge <svg class="icon"><use href="#arrow"/></svg></a></footer>
   <noscript><p class="noscript">Enable JavaScript to personalize and download your animated poster.</p></noscript>
 </body>
 </html>

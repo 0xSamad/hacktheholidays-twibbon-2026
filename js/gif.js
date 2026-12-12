@@ -1,5 +1,18 @@
 function colorKey(r, g, b) { return (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3); }
 
+function summarizeBox(colors) {
+  let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0, count = 0;
+  for (const color of colors) {
+    rMin = Math.min(rMin, color.r); rMax = Math.max(rMax, color.r);
+    gMin = Math.min(gMin, color.g); gMax = Math.max(gMax, color.g);
+    bMin = Math.min(bMin, color.b); bMax = Math.max(bMax, color.b);
+    count += color.count;
+  }
+  const ranges = { r: rMax - rMin, g: gMax - gMin, b: bMax - bMin };
+  const channel = Object.keys(ranges).reduce((best, key) => ranges[key] > ranges[best] ? key : best, 'r');
+  return { colors, ranges, channel, score: Math.max(ranges.r, ranges.g, ranges.b) * Math.log2(count + 1) };
+}
+
 function makePalette(frames) {
   const histogram = new Uint32Array(32768);
   for (const frame of frames) {
@@ -13,29 +26,17 @@ function makePalette(frames) {
     const count = histogram[key];
     if (count) colors.push({ key, count, r: (key >> 10 & 31) * 8 + 4, g: (key >> 5 & 31) * 8 + 4, b: (key & 31) * 8 + 4 });
   }
-  let boxes = [colors];
+  let boxes = [summarizeBox(colors)];
   while (boxes.length < 256) {
     let chosen = -1, score = -1;
     for (let i = 0; i < boxes.length; i++) {
       const box = boxes[i];
-      if (box.length < 2) continue;
-      const ranges = ['r', 'g', 'b'].map((channel) => {
-        let low = 255, high = 0;
-        for (const color of box) { low = Math.min(low, color[channel]); high = Math.max(high, color[channel]); }
-        return high - low;
-      });
-      const candidate = Math.max(...ranges) * Math.log2(box.reduce((sum, color) => sum + color.count, 0) + 1);
-      if (candidate > score) { score = candidate; chosen = i; }
+      if (box.colors.length > 1 && box.score > score) { score = box.score; chosen = i; }
     }
     if (chosen < 0) break;
 
-    const box = boxes[chosen];
-    const ranges = ['r', 'g', 'b'].map((channel) => {
-      let low = 255, high = 0;
-      for (const color of box) { low = Math.min(low, color[channel]); high = Math.max(high, color[channel]); }
-      return high - low;
-    });
-    const channel = ['r', 'g', 'b'][ranges.indexOf(Math.max(...ranges))];
+    const box = boxes[chosen].colors;
+    const channel = boxes[chosen].channel;
     box.sort((a, b) => a[channel] - b[channel]);
     const halfway = box.reduce((sum, color) => sum + color.count, 0) / 2;
     let weight = 0, split = 1;
@@ -44,12 +45,12 @@ function makePalette(frames) {
       if (weight >= halfway) break;
     }
     split = Math.max(1, Math.min(box.length - 1, split));
-    boxes.splice(chosen, 1, box.slice(0, split), box.slice(split));
+    boxes.splice(chosen, 1, summarizeBox(box.slice(0, split)), summarizeBox(box.slice(split)));
   }
 
   const palette = boxes.map((box) => {
     let total = 0, r = 0, g = 0, b = 0;
-    for (const color of box) { total += color.count; r += color.r * color.count; g += color.g * color.count; b += color.b * color.count; }
+    for (const color of box.colors) { total += color.count; r += color.r * color.count; g += color.g * color.count; b += color.b * color.count; }
     return [Math.round(r / total), Math.round(g / total), Math.round(b / total)];
   });
   while (palette.length < 256) palette.push(palette[palette.length - 1] || [0, 0, 0]);
@@ -97,7 +98,8 @@ function lzwEncode(indices) {
       writeCode(prefix);
       if (nextCode < 4096) {
         dictionary.set(key, nextCode++);
-        if (nextCode === 1 << codeSize && codeSize < 12) codeSize++;
+        // GIF's decoder builds one entry behind the encoder; grow on the next free code, not early.
+        if (nextCode > 1 << codeSize && codeSize < 12) codeSize++;
       } else {
         writeCode(256);
         dictionary = new Map(); nextCode = 258; codeSize = 9;
@@ -114,13 +116,17 @@ function lzwEncode(indices) {
 function littleEndian(value) { return [value & 255, value >> 8 & 255]; }
 
 function imageDataBlock(bytes) {
-  const blocks = [8];
+  const blockCount = Math.ceil(bytes.length / 255);
+  const blocks = new Uint8Array(1 + bytes.length + blockCount + 1);
+  let cursor = 0;
+  blocks[cursor++] = 8;
   for (let offset = 0; offset < bytes.length; offset += 255) {
     const length = Math.min(255, bytes.length - offset);
-    blocks.push(length);
-    for (let i = 0; i < length; i++) blocks.push(bytes[offset + i]);
+    blocks[cursor++] = length;
+    blocks.set(bytes.subarray(offset, offset + length), cursor);
+    cursor += length;
   }
-  blocks.push(0);
+  blocks[cursor] = 0;
   return blocks;
 }
 

@@ -8,11 +8,11 @@ export const EVENT = Object.freeze({
   linkedin: 'https://www.linkedin.com/company/peshawar-pentesters/',
 });
 
-export const CAPTION = `I’m taking on the winter challenge. Are you in? ❄️🚩
+export const CAPTION = `I’m stepping into the frozen vault. Are you in? ❄️🚩
 
 I’m participating in Hack The Holidays CTF 2026, hosted by Peshawar Pentesters!
 
-Three hours. Web, API, and server-side security challenges. One winter scoreboard.
+Three hours. Web, API, and server-side security challenges. One frozen-vault scoreboard.
 
 📅 Saturday, 26 December 2026
 🕗 8:00–11:00 PM PKT (15:00–18:00 UTC)

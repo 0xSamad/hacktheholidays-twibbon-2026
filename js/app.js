@@ -56,7 +56,7 @@ function update() {
   $('#name-count').textContent = `${nameInput.value.length} / 48`;
   poster.draw(currentPhase);
   const ready = controls();
-  if (!exporting) feedback(editorStatus, ready ? 'Your winter poster is ready to loop.' : 'Add your photo and name to make your poster.', ready ? 'success' : '');
+  if (!exporting) feedback(editorStatus, ready ? 'Your vault poster is ready to loop.' : 'Add your photo and name to make your poster.', ready ? 'success' : '');
 }
 
 nameInput.addEventListener('input', update);
@@ -161,19 +161,19 @@ async function makeGif() {
   context.imageSmoothingQuality = 'high';
   const frames = [];
   for (let frame = 0; frame < GIF.frames; frame++) {
-    feedback(editorStatus, `Setting the snow in motion… ${frame + 1} / ${GIF.frames}`);
+    feedback(editorStatus, `Lighting the vault… ${frame + 1} / ${GIF.frames}`);
     poster.draw(frame / GIF.frames, GIF.width / SIZE.width, context);
     frames.push(context.getImageData(0, 0, GIF.width, GIF.height).data.buffer);
     await yieldFrame();
   }
 
-  feedback(editorStatus, 'Packing your looping GIF…');
+  feedback(editorStatus, 'Packing your animated CTF poster…');
   return new Promise((resolve, reject) => {
     const worker = new Worker('/js/gif-worker.js', { type: 'module' });
     const transfers = frames.slice();
     worker.addEventListener('message', (event) => {
       const message = event.data;
-      if (message.type === 'progress') feedback(editorStatus, `Packing your winter GIF… ${message.complete} / ${message.total}`);
+      if (message.type === 'progress') feedback(editorStatus, `Packing your animated poster… ${message.complete} / ${message.total}`);
       if (message.type === 'done') {
         worker.terminate();
         resolve(new Blob([message.buffer], { type: 'image/gif' }));
@@ -209,7 +209,7 @@ async function exportPoster() {
   exporting = true; controls();
   try {
     const blob = await makeGif();
-    feedback(editorStatus, 'Your winter GIF is ready to share.', 'success');
+    feedback(editorStatus, 'Your animated CTF poster is ready to share.', 'success');
     return blob;
   } catch (error) {
     feedback(editorStatus, error.message || 'Could not create your GIF. Please try again.', 'error');
@@ -274,6 +274,6 @@ try {
   requestAnimationFrame(animate);
 } catch (error) {
   board.setAttribute('aria-busy', 'false');
-  $('#loading').textContent = 'Your winter frame couldn’t load. Refresh to try again.';
+  $('#loading').textContent = 'Your vault frame couldn’t load. Refresh to try again.';
   feedback(editorStatus, error.message, 'error');
 }
