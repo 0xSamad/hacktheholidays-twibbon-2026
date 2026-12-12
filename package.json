@@ -1,0 +1,12 @@
+{
+  "name": "hack-the-holidays-ctf-twibbon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Animated participant poster studio for Hack The Holidays CTF 2026.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

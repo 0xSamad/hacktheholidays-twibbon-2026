@@ -1,0 +1,150 @@
+function colorKey(r, g, b) { return (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3); }
+
+function makePalette(frames) {
+  const histogram = new Uint32Array(32768);
+  for (const frame of frames) {
+    for (let i = 0; i < frame.length; i += 20) {
+      histogram[colorKey(frame[i], frame[i + 1], frame[i + 2])]++;
+    }
+  }
+
+  const colors = [];
+  for (let key = 0; key < histogram.length; key++) {
+    const count = histogram[key];
+    if (count) colors.push({ key, count, r: (key >> 10 & 31) * 8 + 4, g: (key >> 5 & 31) * 8 + 4, b: (key & 31) * 8 + 4 });
+  }
+  let boxes = [colors];
+  while (boxes.length < 256) {
+    let chosen = -1, score = -1;
+    for (let i = 0; i < boxes.length; i++) {
+      const box = boxes[i];
+      if (box.length < 2) continue;
+      const ranges = ['r', 'g', 'b'].map((channel) => {
+        let low = 255, high = 0;
+        for (const color of box) { low = Math.min(low, color[channel]); high = Math.max(high, color[channel]); }
+        return high - low;
+      });
+      const candidate = Math.max(...ranges) * Math.log2(box.reduce((sum, color) => sum + color.count, 0) + 1);
+      if (candidate > score) { score = candidate; chosen = i; }
+    }
+    if (chosen < 0) break;
+
+    const box = boxes[chosen];
+    const ranges = ['r', 'g', 'b'].map((channel) => {
+      let low = 255, high = 0;
+      for (const color of box) { low = Math.min(low, color[channel]); high = Math.max(high, color[channel]); }
+      return high - low;
+    });
+    const channel = ['r', 'g', 'b'][ranges.indexOf(Math.max(...ranges))];
+    box.sort((a, b) => a[channel] - b[channel]);
+    const halfway = box.reduce((sum, color) => sum + color.count, 0) / 2;
+    let weight = 0, split = 1;
+    for (; split < box.length; split++) {
+      weight += box[split - 1].count;
+      if (weight >= halfway) break;
+    }
+    split = Math.max(1, Math.min(box.length - 1, split));
+    boxes.splice(chosen, 1, box.slice(0, split), box.slice(split));
+  }
+
+  const palette = boxes.map((box) => {
+    let total = 0, r = 0, g = 0, b = 0;
+    for (const color of box) { total += color.count; r += color.r * color.count; g += color.g * color.count; b += color.b * color.count; }
+    return [Math.round(r / total), Math.round(g / total), Math.round(b / total)];
+  });
+  while (palette.length < 256) palette.push(palette[palette.length - 1] || [0, 0, 0]);
+
+  const lookup = new Uint8Array(32768);
+  for (const color of colors) {
+    let best = Infinity, selected = 0;
+    for (let i = 0; i < palette.length; i++) {
+      const dr = color.r - palette[i][0], dg = color.g - palette[i][1], db = color.b - palette[i][2];
+      const distance = dr * dr * 2 + dg * dg * 3 + db * db;
+      if (distance < best) { best = distance; selected = i; }
+    }
+    lookup[color.key] = selected;
+  }
+  return { palette, lookup };
+}
+
+function indicesFor(frame, lookup) {
+  const indices = new Uint8Array(frame.length / 4);
+  for (let source = 0, target = 0; source < frame.length; source += 4, target++) {
+    indices[target] = lookup[colorKey(frame[source], frame[source + 1], frame[source + 2])];
+  }
+  return indices;
+}
+
+function lzwEncode(indices) {
+  const maxSize = indices.length * 2 + 1024;
+  const output = new Uint8Array(maxSize);
+  let position = 0, buffer = 0, bits = 0;
+  let codeSize = 9, nextCode = 258;
+  let dictionary = new Map();
+  const writeCode = (code) => {
+    buffer |= code << bits;
+    bits += codeSize;
+    while (bits >= 8) { output[position++] = buffer & 255; buffer >>>= 8; bits -= 8; }
+  };
+
+  writeCode(256);
+  if (indices.length) {
+    let prefix = indices[0];
+    for (let i = 1; i < indices.length; i++) {
+      const next = indices[i], key = prefix << 8 | next;
+      const found = dictionary.get(key);
+      if (found !== undefined) { prefix = found; continue; }
+      writeCode(prefix);
+      if (nextCode < 4096) {
+        dictionary.set(key, nextCode++);
+        if (nextCode === 1 << codeSize && codeSize < 12) codeSize++;
+      } else {
+        writeCode(256);
+        dictionary = new Map(); nextCode = 258; codeSize = 9;
+      }
+      prefix = next;
+    }
+    writeCode(prefix);
+  }
+  writeCode(257);
+  if (bits) output[position++] = buffer & 255;
+  return output.slice(0, position);
+}
+
+function littleEndian(value) { return [value & 255, value >> 8 & 255]; }
+
+function imageDataBlock(bytes) {
+  const blocks = [8];
+  for (let offset = 0; offset < bytes.length; offset += 255) {
+    const length = Math.min(255, bytes.length - offset);
+    blocks.push(length);
+    for (let i = 0; i < length; i++) blocks.push(bytes[offset + i]);
+  }
+  blocks.push(0);
+  return blocks;
+}
+
+export function encodeGif({ width, height, frames, delay = 11, onprogress = () => {} }) {
+  if (!frames.length) throw new Error('The animation has no frames.');
+  const { palette, lookup } = makePalette(frames);
+  const parts = [
+    Array.from('GIF89a', (letter) => letter.charCodeAt(0)),
+    littleEndian(width), littleEndian(height), [0xf7, 0, 0],
+    palette.flat(),
+    [0x21, 0xff, 0x0b, ...Array.from('NETSCAPE2.0', (letter) => letter.charCodeAt(0)), 0x03, 0x01, 0x00, 0x00, 0x00],
+  ];
+
+  frames.forEach((frame, index) => {
+    parts.push([0x21, 0xf9, 0x04, 0x04, ...littleEndian(delay), 0x00, 0x00]);
+    parts.push([0x2c, 0, 0, 0, 0, ...littleEndian(width), ...littleEndian(height), 0x00]);
+    parts.push(imageDataBlock(lzwEncode(indicesFor(frame, lookup))));
+    onprogress(index + 1, frames.length);
+  });
+  parts.push([0x3b]);
+
+  const length = parts.reduce((sum, part) => sum + part.length, 0);
+  const result = new Uint8Array(length);
+  let offset = 0;
+  for (const part of parts) { result.set(part, offset); offset += part.length; }
+  return result;
+}
