@@ -1,6 +1,6 @@
 # Hack The Holidays CTF 2026 · Animated participant poster studio
 
-A standalone, Vercel-ready poster maker for Peshawar Pentesters. Participants add a photo and name to a winter-themed 4:5 poster and download it as a looping **GIF**. The animation adds softly drifting snow, glinting holiday lights, and a waving capture-the-flag pennant.
+A standalone, Vercel-ready poster maker for Peshawar Pentesters. Participants add a photo and name to a red-and-white 4:5 event pass and download it as a looping **GIF**. The animation adds softly drifting snow behind the pass, framed photo, and registration QR.
 
 **Event:** Saturday, 26 December 2026 · 8:00–11:00 PM PKT (15:00–18:00 UTC) · Online · Free · Individual.
 

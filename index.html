@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fbf6ec">
-  <meta name="description" content="Make your animated participant poster for Hack The Holidays CTF 2026. Add your photo and name, then share the winter challenge.">
+  <meta name="theme-color" content="#c8102e">
+  <meta name="description" content="Make your animated participant poster for Hack The Holidays CTF 2026. Add your photo and name, then download a looping event pass.">
   <meta property="og:title" content="Make your mark. | Hack The Holidays CTF 2026">
-  <meta property="og:description" content="Create a looping winter poster for Hack The Holidays CTF 2026. 26 December · 8–11 PM PKT · Online · Free.">
+  <meta property="og:description" content="Create a looping red-and-white event pass for Hack The Holidays CTF 2026. 26 December · 8–11 PM PKT · Online · Free.">
   <meta property="og:type" content="website">
   <title>Make your mark. | Hack The Holidays CTF 2026</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -40,12 +40,12 @@
   <main class="shell">
     <section class="intro" aria-labelledby="page-title">
       <div class="intro-copy">
-        <p class="eyebrow"><span class="status-dot"></span> YOUR OFFICIAL WINTER PARTICIPANT POSTER</p>
-        <h1 id="page-title">Make a little<br><span>winter noise.</span><svg class="title-spark" viewBox="0 0 80 80" aria-hidden="true"><path d="m40 0 7 27 24-13-13 24 22 5-27 6 13 23-24-14-6 22-5-27L8 66l15-24L0 36l27-5L14 8l24 15Z"/></svg></h1>
-        <p class="intro-description">Put your face on the board. Catch a flag in the snow.<br>Make it yours, then share the signal.</p>
+        <p class="eyebrow"><span class="status-dot"></span> HACK THE HOLIDAYS CTF 2026 · PARTICIPANT STUDIO</p>
+        <h1 id="page-title">Make your mark.<br><span>Capture the flag.</span><svg class="title-spark" viewBox="0 0 80 80" aria-hidden="true"><path d="m40 0 7 27 24-13-13 24 22 5-27 6 13 23-24-14-6 22-5-27L8 66l15-24L0 36l27-5L14 8l24 15Z"/></svg></h1>
+        <p class="intro-description">Add your photo and name, then download a looping poster.<br>Made for the feed. Ready to share.</p>
       </div>
       <div class="event-stamp" aria-label="Event details">
-        <span class="stamp-label">SAVE YOUR EVENING</span>
+        <span class="stamp-label">SAVE THE DATE</span>
         <strong>26 <span>DEC '26</span></strong>
         <p>8–11 PM <span>PKT · UTC+5</span></p>
         <div>ONLINE <span>·</span> FREE <span>·</span> INDIVIDUAL</div>
@@ -57,14 +57,14 @@
         <div class="panel-heading"><span><i></i> YOUR POSTER, IN MOTION</span><span>LOOPING GIF / 4:5</span></div>
         <div class="poster-board" id="poster-board" aria-busy="true">
           <canvas id="poster" width="1080" height="1350" aria-label="Your animated Hack The Holidays participant poster. Add a photo and name to personalize it." tabindex="0"></canvas>
-          <div id="loading" class="loading-state" role="status">Warming up the winter signal…</div>
+          <div id="loading" class="loading-state" role="status">Preparing your poster…</div>
         </div>
-        <div class="preview-note"><span>Snowfall, winter lights, one looping flag.</span><span class="quality-label">720 × 900 PX · GIF</span></div>
+        <div class="preview-note"><span>Snowfall, red paper, one looping pass.</span><span class="quality-label">720 × 900 PX · GIF</span></div>
       </div>
 
       <div class="editor-column">
         <section class="editor-card" aria-labelledby="personalize-title">
-          <div class="card-title"><span class="step">01</span><h2 id="personalize-title">Make it yours.</h2><span class="small-star" aria-hidden="true">✳</span></div>
+          <div class="card-title"><span class="step">01</span><h2 id="personalize-title">Your details.</h2><span class="small-star" aria-hidden="true">✳</span></div>
           <div class="field">
             <label class="field-label" for="photo">Your photo</label>
             <label class="upload-area" id="upload-area" for="photo">
@@ -94,27 +94,27 @@
             <button id="reset-photo" class="text-button" type="button"><svg class="icon"><use href="#reset-icon"/></svg> Reset photo position</button>
           </fieldset>
           <div class="download-section">
-            <div class="label-row"><span class="field-label">A little motion for your feed</span><span class="format-pill">ANIMATED GIF</span></div>
-            <button id="download" class="button button-primary" type="button" disabled>Make my animated poster <svg class="icon"><use href="#download-icon"/></svg></button>
+            <div class="label-row"><span class="field-label">Your animated poster</span><span class="format-pill">4:5 · GIF</span></div>
+            <button id="download" class="button button-primary" type="button" disabled>Download my poster <svg class="icon"><use href="#download-icon"/></svg></button>
             <p id="editor-status" class="feedback" role="status" aria-live="polite">Add your photo and name to make your poster.</p>
           </div>
         </section>
 
         <section class="share-card" aria-labelledby="share-title">
-          <div class="card-title"><span class="step">02</span><h2 id="share-title">Send the signal.</h2></div>
-          <p>Your animated poster. Your announcement. Invite your crew to meet you on the scoreboard.</p>
+          <div class="card-title"><span class="step">02</span><h2 id="share-title">Share your pass.</h2></div>
+          <p>Download the GIF, copy the caption, and post it with your registration link.</p>
           <details id="caption-details"><summary>View & edit your caption <svg class="icon"><use href="#plus-icon"/></svg></summary><label class="sr-only" for="caption">Social post caption</label><textarea id="caption" rows="13" spellcheck="true"></textarea></details>
           <div class="share-actions"><button id="copy-caption" class="button button-light" type="button"><svg class="icon"><use href="#copy-icon"/></svg> Copy caption</button><a class="button button-dark" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer">Open LinkedIn <svg class="icon"><use href="#arrow"/></svg></a></div>
           <button id="share-device" class="text-button" type="button" hidden disabled>Share GIF through your device <svg class="icon"><use href="#arrow"/></svg></button>
           <p class="share-help">On LinkedIn, attach your downloaded GIF and paste the caption. Registration confirmation includes the event’s Discord and WhatsApp links.</p>
           <p id="share-status" class="feedback" role="status" aria-live="polite"></p>
         </section>
-        <div class="registration-note"><span aria-hidden="true">↗</span><p>Poster ready? Get on the starting line.<br><a data-event-link="registration" href="https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec" target="_blank" rel="noopener noreferrer">Register for Hack The Holidays CTF 2026</a></p></div>
+        <div class="registration-note"><span aria-hidden="true">↗</span><p>Ready to compete?<br><a data-event-link="registration" href="https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec" target="_blank" rel="noopener noreferrer">Register for Hack The Holidays CTF 2026</a></p></div>
       </div>
     </section>
 
     <section class="sponsors" aria-labelledby="sponsor-title">
-      <div><p class="eyebrow" id="sponsor-title">THE CREW BEHIND THE CHALLENGE</p><p>Cold hands. Sharp minds. Good company.</p></div>
+      <div><p class="eyebrow" id="sponsor-title">SUPPORTED BY</p><p>The teams backing the next flag.</p></div>
       <div class="sponsor-list">
         <div class="sponsor"><span class="sponsor-lockup"><img src="/assets/cyberdefenders.png" alt="" width="58" height="58"><strong>CYBER<br>DEFENDERS</strong></span></div>
         <div class="sponsor"><span class="sponsor-lockup"><img src="/assets/webverse-labs.png" alt="" width="58" height="58"><strong>WEBVERSE<br>LABS</strong></span></div>
@@ -123,7 +123,7 @@
       </div>
     </section>
   </main>
-  <footer class="site-footer shell"><span>© 2026 Peshawar Pentesters</span><span>Crack the code. Unwrap the flag.</span><a data-event-link="registration" href="https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec" target="_blank" rel="noopener noreferrer">Join the winter challenge <svg class="icon"><use href="#arrow"/></svg></a></footer>
+  <footer class="site-footer shell"><span>© 2026 Peshawar Pentesters</span><span>26 December 2026 · Online · Free</span><a data-event-link="registration" href="https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec" target="_blank" rel="noopener noreferrer">Register free <svg class="icon"><use href="#arrow"/></svg></a></footer>
   <noscript><p class="noscript">Enable JavaScript to personalize and download your animated poster.</p></noscript>
 </body>
 </html>
