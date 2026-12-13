@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#c8102e">
-  <meta name="description" content="Make your animated participant poster for Hack The Holidays CTF 2026. Add your photo and name, then download a looping event pass.">
+  <meta name="theme-color" content="#0F2C4C">
+  <meta name="description" content="Make your animated participant poster for Hack The Holidays CTF 2026. Add your photo and name, then download a looping 1080 × 1440 event pass.">
   <meta property="og:title" content="Make your mark. | Hack The Holidays CTF 2026">
-  <meta property="og:description" content="Create a looping red-and-white event pass for Hack The Holidays CTF 2026. 26 December · 8–11 PM PKT · Online · Free.">
+  <meta property="og:description" content="Create a looping cream, navy, and gold event pass for Hack The Holidays CTF 2026. 26 December · 8–11 PM PKT · Online · Free.">
   <meta property="og:type" content="website">
   <title>Make your mark. | Hack The Holidays CTF 2026</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -42,7 +42,7 @@
       <div class="intro-copy">
         <p class="eyebrow"><span class="status-dot"></span> HACK THE HOLIDAYS CTF 2026 · PARTICIPANT STUDIO</p>
         <h1 id="page-title">Make your mark.<br><span>Capture the flag.</span><svg class="title-spark" viewBox="0 0 80 80" aria-hidden="true"><path d="m40 0 7 27 24-13-13 24 22 5-27 6 13 23-24-14-6 22-5-27L8 66l15-24L0 36l27-5L14 8l24 15Z"/></svg></h1>
-        <p class="intro-description">Add your photo and name, then download a looping poster.<br>Made for the feed. Ready to share.</p>
+        <p class="intro-description">Add your photo and name, then download a four-second looping poster.<br>1080 × 1440. Made for the feed. Ready to share.</p>
       </div>
       <div class="event-stamp" aria-label="Event details">
         <span class="stamp-label">SAVE THE DATE</span>
@@ -54,12 +54,12 @@
 
     <section id="editor" class="studio" aria-label="Participant poster editor">
       <div class="preview-column">
-        <div class="panel-heading"><span><i></i> YOUR POSTER, IN MOTION</span><span>LOOPING GIF / 4:5</span></div>
+        <div class="panel-heading"><span><i></i> YOUR POSTER, IN MOTION</span><span>LOOPING GIF / 3:4</span></div>
         <div class="poster-board" id="poster-board" aria-busy="true">
-          <canvas id="poster" width="1080" height="1350" aria-label="Your animated Hack The Holidays participant poster. Add a photo and name to personalize it." tabindex="0"></canvas>
+          <canvas id="poster" width="1080" height="1440" aria-label="Your animated Hack The Holidays participant poster. Add a photo and name to personalize it." tabindex="0"></canvas>
           <div id="loading" class="loading-state" role="status">Preparing your poster…</div>
         </div>
-        <div class="preview-note"><span>Snowfall, red paper, one looping pass.</span><span class="quality-label">720 × 900 PX · GIF</span></div>
+        <div class="preview-note"><span>Snowfall, circuit pulses, one looping pass.</span><span class="quality-label">1080 × 1440 PX · GIF</span></div>
       </div>
 
       <div class="editor-column">
@@ -78,10 +78,6 @@
             <div class="label-row"><label class="field-label" for="participant-name">Your name</label><span id="name-count">0 / 48</span></div>
             <input id="participant-name" name="name" type="text" maxlength="48" placeholder="The name on your participant poster" autocomplete="name" aria-describedby="name-count">
           </div>
-          <div class="field subtitle-field">
-            <label class="field-label" for="participant-title">A little about you <span>(optional)</span></label>
-            <input id="participant-title" type="text" maxlength="48" placeholder="e.g. API security enthusiast">
-          </div>
           <fieldset id="photo-controls" class="photo-controls" disabled>
             <legend>Find your frame</legend>
             <div class="label-row"><label for="zoom">Zoom</label><output id="zoom-output" for="zoom">100%</output></div>
@@ -94,7 +90,7 @@
             <button id="reset-photo" class="text-button" type="button"><svg class="icon"><use href="#reset-icon"/></svg> Reset photo position</button>
           </fieldset>
           <div class="download-section">
-            <div class="label-row"><span class="field-label">Your animated poster</span><span class="format-pill">4:5 · GIF</span></div>
+            <div class="label-row"><span class="field-label">Your animated poster</span><span class="format-pill">3:4 · GIF</span></div>
             <button id="download" class="button button-primary" type="button" disabled>Download my poster <svg class="icon"><use href="#download-icon"/></svg></button>
             <p id="editor-status" class="feedback" role="status" aria-live="polite">Add your photo and name to make your poster.</p>
           </div>

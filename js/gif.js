@@ -13,7 +13,7 @@ function summarizeBox(colors) {
   return { colors, ranges, channel, score: Math.max(ranges.r, ranges.g, ranges.b) * Math.log2(count + 1) };
 }
 
-function makePalette(frames) {
+export function makePalette(frames) {
   const histogram = new Uint32Array(32768);
   for (const frame of frames) {
     for (let i = 0; i < frame.length; i += 20) {
@@ -55,9 +55,13 @@ function makePalette(frames) {
   });
   while (palette.length < 256) palette.push(palette[palette.length - 1] || [0, 0, 0]);
 
-  // Map every possible 15-bit color, not just the sampled keys. The histogram
-  // below skips pixels for speed; an unset lookup entry would otherwise become
-  // palette index 0 and show up as dark speckles in photos and QR edges.
+  return { palette, lookup: makeLookup(palette) };
+}
+
+// Map every possible 15-bit color, not just the sampled keys. The histogram
+// above skips pixels for speed; an unset lookup entry would otherwise become
+// palette index 0 and show up as dark speckles in photos and QR edges.
+export function makeLookup(palette) {
   const lookup = new Uint8Array(32768);
   for (let key = 0; key < lookup.length; key++) {
     const r = (key >> 10 & 31) * 8 + 4;
@@ -71,10 +75,10 @@ function makePalette(frames) {
     }
     lookup[key] = selected;
   }
-  return { palette, lookup };
+  return lookup;
 }
 
-function indicesFor(frame, lookup) {
+export function indexFrame(frame, lookup) {
   const indices = new Uint8Array(frame.length / 4);
   for (let source = 0, target = 0; source < frame.length; source += 4, target++) {
     indices[target] = lookup[colorKey(frame[source], frame[source + 1], frame[source + 2])];
@@ -82,7 +86,7 @@ function indicesFor(frame, lookup) {
   return indices;
 }
 
-function lzwEncode(indices) {
+export function lzwEncode(indices) {
   const maxSize = indices.length * 2 + 1024;
   const output = new Uint8Array(maxSize);
   let position = 0, buffer = 0, bits = 0;
@@ -136,27 +140,79 @@ function imageDataBlock(bytes) {
   return blocks;
 }
 
+function header(width, height, palette) {
+  return [
+    ...Array.from('GIF89a', (letter) => letter.charCodeAt(0)),
+    ...littleEndian(width), ...littleEndian(height), 0xf7, 0, 0,
+    ...palette.flat(),
+    0x21, 0xff, 0x0b, ...Array.from('NETSCAPE2.0', (letter) => letter.charCodeAt(0)),
+    0x03, 0x01, 0x00, 0x00, 0x00,
+  ];
+}
+
+function frameParts(width, height, indices, delay) {
+  return [
+    [0x21, 0xf9, 0x04, 0x04, ...littleEndian(delay), 0x00, 0x00],
+    [0x2c, 0, 0, 0, 0, ...littleEndian(width), ...littleEndian(height), 0x00],
+    imageDataBlock(lzwEncode(indices)),
+  ];
+}
+
+/**
+ * Streaming GIF89a writer. Frames are quantized and compressed one at a time,
+ * so a 1080x1440, 120-frame animation never has to keep every RGBA frame in
+ * memory. The caller supplies a palette built from representative frames.
+ */
+export class GifWriter {
+  constructor({ width, height, palette, lookup = makeLookup(palette) }) {
+    this.width = width;
+    this.height = height;
+    this.palette = palette;
+    this.lookup = lookup;
+    this.parts = [header(width, height, palette)];
+    this.frames = 0;
+    this.bytes = this.parts[0].length;
+  }
+
+  addFrame(frame, delay = 11) {
+    const expected = this.width * this.height;
+    let indices;
+    if (frame.length === expected) {
+      indices = frame;
+    } else if (frame.length === expected * 4) {
+      indices = indexFrame(frame, this.lookup);
+    } else {
+      throw new Error(`Frame ${this.frames} has ${frame.length} values; expected ${expected} or ${expected * 4}.`);
+    }
+    const parts = frameParts(this.width, this.height, indices, delay);
+    for (const part of parts) {
+      this.parts.push(part);
+      this.bytes += part.length;
+    }
+    this.frames++;
+    return this.bytes;
+  }
+
+  finish() {
+    this.parts.push([0x3b]);
+    const result = new Uint8Array(this.bytes + 1);
+    let offset = 0;
+    for (const part of this.parts) {
+      result.set(part, offset);
+      offset += part.length;
+    }
+    return result;
+  }
+}
+
 export function encodeGif({ width, height, frames, delay = 11, onprogress = () => {} }) {
   if (!frames.length) throw new Error('The animation has no frames.');
   const { palette, lookup } = makePalette(frames);
-  const parts = [
-    Array.from('GIF89a', (letter) => letter.charCodeAt(0)),
-    littleEndian(width), littleEndian(height), [0xf7, 0, 0],
-    palette.flat(),
-    [0x21, 0xff, 0x0b, ...Array.from('NETSCAPE2.0', (letter) => letter.charCodeAt(0)), 0x03, 0x01, 0x00, 0x00, 0x00],
-  ];
-
+  const writer = new GifWriter({ width, height, palette, lookup });
+  const delays = Array.isArray(delay) ? delay : null;
   frames.forEach((frame, index) => {
-    parts.push([0x21, 0xf9, 0x04, 0x04, ...littleEndian(delay), 0x00, 0x00]);
-    parts.push([0x2c, 0, 0, 0, 0, ...littleEndian(width), ...littleEndian(height), 0x00]);
-    parts.push(imageDataBlock(lzwEncode(indicesFor(frame, lookup))));
+    writer.addFrame(frame, delays ? delays[index % delays.length] : delay);
     onprogress(index + 1, frames.length);
   });
-  parts.push([0x3b]);
-
-  const length = parts.reduce((sum, part) => sum + part.length, 0);
-  const result = new Uint8Array(length);
-  let offset = 0;
-  for (const part of parts) { result.set(part, offset); offset += part.length; }
-  return result;
+  return writer.finish();
 }

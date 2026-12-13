@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeGif } from '../js/gif.js';
+import { GifWriter, encodeGif, makePalette } from '../js/gif.js';
+import { GIF, gifDelays } from '../js/poster.js';
 
 function readU16(bytes, offset) {
   return bytes[offset] | bytes[offset + 1] << 8;
@@ -213,6 +214,41 @@ test('maps colors missed by the palette histogram to the nearest palette entry',
   const unsampled = paletteColor(parsed, parsed.frames[0].indices[1]);
   assert.ok(sampled.every((channel) => channel < 16), 'sampled dark pixel should stay dark');
   assert.ok(unsampled.every((channel) => channel > 128), 'unsampled light pixel should stay light');
+});
+
+test('uses a 3/3/4 delay pattern that totals exactly four seconds', () => {
+  const delays = gifDelays();
+  assert.equal(delays.length, GIF.frames);
+  for (let frame = 0; frame < delays.length; frame++) {
+    assert.equal(delays[frame], [3, 3, 4][frame % 3]);
+  }
+  assert.equal(delays.reduce((total, delay) => total + delay, 0), 400);
+});
+
+test('writes per-frame delays passed as an array', () => {
+  const width = 8, height = 8;
+  const frame = new Uint8ClampedArray(width * height * 4).fill(255);
+  const parsed = parseGif(encodeGif({ width, height, frames: [frame, frame, frame], delay: [3, 3, 4] }));
+  assert.deepEqual(parsed.frames.map((item) => item.delay), [3, 3, 4]);
+});
+
+test('streams frames through GifWriter without buffering the animation', () => {
+  const width = 16, height = 16;
+  const frame = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < frame.length; i += 4) {
+    frame[i] = 250; frame[i + 1] = 246; frame[i + 2] = 236; frame[i + 3] = 255;
+  }
+  const { palette, lookup } = makePalette([frame]);
+  const writer = new GifWriter({ width, height, palette, lookup });
+  writer.addFrame(frame, 3);
+  writer.addFrame(frame, 4);
+  const parsed = parseGif(writer.finish());
+  assert.equal(parsed.width, width);
+  assert.equal(parsed.height, height);
+  assert.equal(parsed.loop, 0);
+  assert.equal(parsed.frames.length, 2);
+  assert.deepEqual(parsed.frames.map((item) => item.delay), [3, 4]);
+  assert.equal(parsed.frames[0].indices.length, width * height);
 });
 
 test('rejects an empty animation', () => {

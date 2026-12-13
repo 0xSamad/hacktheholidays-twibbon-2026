@@ -1,5 +1,6 @@
 import { CAPTION, EVENT } from './config.js';
-import { GIF, PHOTO, Poster, SIZE } from './poster.js';
+import { makePalette } from './gif.js';
+import { GIF, PHOTO, Poster, SIZE, gifDelays } from './poster.js';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('#poster');
@@ -7,7 +8,6 @@ const poster = new Poster(canvas);
 const board = $('#poster-board');
 const fileInput = $('#photo');
 const nameInput = $('#participant-name');
-const titleInput = $('#participant-title');
 const zoomInput = $('#zoom');
 const horizontal = $('#horizontal');
 const vertical = $('#vertical');
@@ -41,7 +41,6 @@ function controls() {
   $('#photo-controls').disabled = exporting || !poster.photo;
   fileInput.disabled = exporting;
   nameInput.disabled = exporting;
-  titleInput.disabled = exporting;
   board.classList.toggle('has-photo', Boolean(poster.photo));
   const complete = poster.ready && poster.photo && nameInput.value.trim();
   download.disabled = !complete || exporting;
@@ -52,7 +51,6 @@ function controls() {
 
 function update() {
   poster.name = nameInput.value;
-  poster.title = titleInput.value;
   $('#name-count').textContent = `${nameInput.value.length} / 48`;
   poster.draw(currentPhase);
   const ready = controls();
@@ -60,7 +58,6 @@ function update() {
 }
 
 nameInput.addEventListener('input', update);
-titleInput.addEventListener('input', update);
 
 async function choosePhoto(file) {
   if (!file) return;
@@ -159,35 +156,72 @@ async function makeGif() {
   const context = output.getContext('2d', { alpha: false, willReadFrequently: true });
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';
-  const frames = [];
-  for (let frame = 0; frame < GIF.frames; frame++) {
-    feedback(editorStatus, `Lighting the holiday signal… ${frame + 1} / ${GIF.frames}`);
-    poster.draw(frame / GIF.frames, GIF.width / SIZE.width, context);
-    frames.push(context.getImageData(0, 0, GIF.width, GIF.height).data.buffer);
+
+  // Build a stable palette from a spread of frames, then discard the samples
+  // before the full-size 120-frame animation starts streaming to the worker.
+  const sampleCount = 8;
+  const samples = [];
+  for (let sample = 0; sample < sampleCount; sample++) {
+    feedback(editorStatus, `Mixing the holiday palette… ${sample + 1} / ${sampleCount}`);
+    poster.draw(sample / sampleCount, GIF.width / SIZE.width, context);
+    samples.push(context.getImageData(0, 0, GIF.width, GIF.height).data);
     await yieldFrame();
   }
+  const { palette } = makePalette(samples);
+  samples.length = 0;
 
-  feedback(editorStatus, 'Packing your animated CTF poster…');
+  feedback(editorStatus, `Rendering frame 1 / ${GIF.frames}…`);
   return new Promise((resolve, reject) => {
     const worker = new Worker('/js/gif-worker.js', { type: 'module' });
-    const transfers = frames.slice();
+    const delays = gifDelays();
+    let nextFrame = 0;
+    let settled = false;
+
+    const fail = (message) => {
+      if (settled) return;
+      settled = true;
+      worker.terminate();
+      reject(new Error(message));
+    };
+
+    const sendFrame = () => {
+      if (settled) return;
+      if (nextFrame >= GIF.frames) {
+        feedback(editorStatus, 'Sealing the loop and packing your GIF…');
+        worker.postMessage({ type: 'finish' });
+        return;
+      }
+      const frame = nextFrame;
+      poster.draw(frame / GIF.frames, GIF.width / SIZE.width, context);
+      const pixels = context.getImageData(0, 0, GIF.width, GIF.height).data;
+      worker.postMessage({ type: 'frame', frame: pixels.buffer, index: frame }, [pixels.buffer]);
+      if (frame % 8 === 0) feedback(editorStatus, `Rendering frame ${frame + 1} / ${GIF.frames}…`);
+      nextFrame++;
+    };
+
     worker.addEventListener('message', (event) => {
       const message = event.data;
-      if (message.type === 'progress') feedback(editorStatus, `Packing your animated poster… ${message.complete} / ${message.total}`);
+      if (message.type === 'frame-done') sendFrame();
       if (message.type === 'done') {
+        if (settled) return;
+        settled = true;
         worker.terminate();
         resolve(new Blob([message.buffer], { type: 'image/gif' }));
       }
-      if (message.type === 'error') {
-        worker.terminate();
-        reject(new Error(message.message));
-      }
+      if (message.type === 'error') fail(message.message || 'The GIF encoder could not finish.');
     });
     worker.addEventListener('error', (event) => {
-      worker.terminate();
-      reject(new Error(event.message || 'The GIF encoder could not start.'));
+      fail(event.message || 'The GIF encoder could not start.');
     }, { once: true });
-    worker.postMessage({ width: GIF.width, height: GIF.height, frames: transfers, delay: GIF.delay }, transfers);
+
+    worker.postMessage({
+      type: 'init',
+      width: GIF.width,
+      height: GIF.height,
+      palette,
+      delays,
+    });
+    sendFrame();
   });
 }
 
@@ -263,9 +297,10 @@ try {
   $('#loading').hidden = true;
   update();
   let lastDraw = 0;
+  const frameInterval = 1000 / GIF.fps;
   const animate = (time) => {
-    if (!reduceMotion.matches && time - lastDraw > 100) {
-      currentPhase = (time % 1800) / 1800;
+    if (!reduceMotion.matches && time - lastDraw >= frameInterval) {
+      currentPhase = (time % (GIF.duration * 1000)) / (GIF.duration * 1000);
       poster.draw(currentPhase);
       lastDraw = time;
     }
