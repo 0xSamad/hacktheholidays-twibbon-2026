@@ -6,7 +6,8 @@
   "description": "Animated participant poster studio for Hack The Holidays CTF 2026.",
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "start": "node scripts/serve.mjs"
+    "start": "node scripts/serve.mjs",
+    "test": "node --test test/gif.test.mjs"
   },
   "engines": { "node": ">=20" }
 }

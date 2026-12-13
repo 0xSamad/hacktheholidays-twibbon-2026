@@ -27,6 +27,16 @@ npm run dev
 
 Open http://127.0.0.1:5173. Use HTTP rather than opening `index.html` as a `file://` URL because the app uses JavaScript modules and a Web Worker.
 
+## Test the GIF encoder
+
+With Node.js 20 or newer:
+
+```sh
+npm test
+```
+
+The test suite parses the generated GIF89a stream and decodes its LZW data. It checks dimensions, frame count, loop and delay metadata, code-width growth and dictionary resets, and palette lookup for colors missed by the histogram sample.
+
 ## Event details and assets
 
 - Registration: https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec

@@ -55,15 +55,21 @@ function makePalette(frames) {
   });
   while (palette.length < 256) palette.push(palette[palette.length - 1] || [0, 0, 0]);
 
+  // Map every possible 15-bit color, not just the sampled keys. The histogram
+  // below skips pixels for speed; an unset lookup entry would otherwise become
+  // palette index 0 and show up as dark speckles in photos and QR edges.
   const lookup = new Uint8Array(32768);
-  for (const color of colors) {
+  for (let key = 0; key < lookup.length; key++) {
+    const r = (key >> 10 & 31) * 8 + 4;
+    const g = (key >> 5 & 31) * 8 + 4;
+    const b = (key & 31) * 8 + 4;
     let best = Infinity, selected = 0;
     for (let i = 0; i < palette.length; i++) {
-      const dr = color.r - palette[i][0], dg = color.g - palette[i][1], db = color.b - palette[i][2];
+      const dr = r - palette[i][0], dg = g - palette[i][1], db = b - palette[i][2];
       const distance = dr * dr * 2 + dg * dg * 3 + db * db;
       if (distance < best) { best = distance; selected = i; }
     }
-    lookup[color.key] = selected;
+    lookup[key] = selected;
   }
   return { palette, lookup };
 }
