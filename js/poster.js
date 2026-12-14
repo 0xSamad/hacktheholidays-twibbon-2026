@@ -1,12 +1,5 @@
 export const SIZE = Object.freeze({ width: 1080, height: 1440, scale: 1 });
 export const PHOTO = Object.freeze({ x: 118, y: 544, width: 436, height: 352, radius: 8 });
-export const GIF = Object.freeze({ width: 1080, height: 1440, frames: 120, fps: 30, duration: 4 });
-
-export const gifDelays = () => Array.from({ length: GIF.frames }, (_, frame) => {
-  // GIF stores delays in hundredths of a second. 3, 3, 4 repeats to 30 fps
-  // and returns to exactly 4.00 seconds at the end of the loop.
-  return [3, 3, 4][frame % 3];
-});
 
 const asset = (file) => new URL(`../assets/${file}`, import.meta.url).href;
 
@@ -29,8 +22,8 @@ const CARD = Object.freeze({
 });
 
 const RIBBON = Object.freeze({ cx: 540, top: 352, width: 420, height: 86 });
-const QR_FRAME = Object.freeze({ x: 733, y: 846, size: 140 });
-const QR_IMAGE = Object.freeze({ x: 743, y: 856, size: 120 });
+const QR_FRAME = Object.freeze({ x: 729, y: 810, size: 148 });
+const QR_IMAGE = Object.freeze({ x: 737, y: 818, size: 132 });
 
 const TRACES = [
   [{ x: 0, y: 82 }, { x: 54, y: 82 }, { x: 88, y: 116 }, { x: 178, y: 116 }, { x: 212, y: 150 }, { x: 312, y: 150 }],
@@ -549,7 +542,7 @@ export class Poster {
     }
 
     const name = this.name.trim() || 'YOUR NAME';
-    this.fitText(name.toUpperCase(), cx, 944, PHOTO.width - 8, 48, NAVY, 700,
+    this.fitText(name.toUpperCase(), cx, 958, PHOTO.width - 8, 48, NAVY, 700,
       { align: 'center', spacing: -1.2 });
 
     const badgeText = 'HACK THE HOLIDAYS PARTICIPANT';
@@ -558,8 +551,8 @@ export class Poster {
     const badgeWidth = Math.min(card.width - 36, c.measureText(badgeText).width + 44);
     if ('letterSpacing' in c) c.letterSpacing = '0px';
     const badgeX = cx - badgeWidth / 2;
-    this.rounded(badgeX, 967, badgeWidth, 36, 18, CRIMSON, null);
-    this.text(badgeText, cx, 991, 13, WHITE, 700, { align: 'center', spacing: 0.9 });
+    this.rounded(badgeX, 982, badgeWidth, 36, 18, CRIMSON, null);
+    this.text(badgeText, cx, 1006, 13, WHITE, 700, { align: 'center', spacing: 0.9 });
   }
 
   placeholder() {
@@ -613,8 +606,6 @@ export class Poster {
 
     this.text('8:00 – 11:00 PM PKT', card.x + 24, 740, 25, NAVY, 700, { spacing: -0.4 });
     this.text('15:00 – 18:00 UTC', card.x + 24, 774, 25, NAVY, 700, { spacing: -0.4 });
-    this.text('100% ONLINE • FREE ENTRY', card.x + 24, 805, 15, NAVY, 700, { spacing: 0.2 });
-    this.text('INDIVIDUAL • 3 HOURS', card.x + 24, 827, 15, NAVY, 700, { spacing: 0.2 });
 
     c.save();
     c.shadowColor = '#6E5A3C22';
@@ -626,7 +617,7 @@ export class Poster {
     c.imageSmoothingEnabled = false;
     c.drawImage(this.images.qr, QR_IMAGE.x, QR_IMAGE.y, QR_IMAGE.size, QR_IMAGE.size);
     c.imageSmoothingEnabled = true;
-    this.text('SCAN TO REGISTER', card.x + card.width / 2, 1014, 16, CRIMSON, 700,
+    this.text('SCAN TO REGISTER', card.x + card.width / 2, 986, 16, CRIMSON, 700,
       { align: 'center', spacing: 1.4 });
   }
 
@@ -997,17 +988,17 @@ export class Poster {
     this.line(540 + headerWidth / 2 + 20, 1287, bar.x + bar.width - 132, 1287, GOLD, 1.1);
 
     const y = 1340;
-    this.sponsorLockup(this.images.cyberdefenders, ['CYBER', 'DEFENDERS'], 238, y, 50);
-    this.sponsorLockup(this.images.webverse, ['WEBVERSE', 'LABS'], 442, y, 50);
-    this.imageContain(this.images.apisec, 650, y, 154, 62);
-    this.imageContain(this.images.hackinghub, 865, y, 174, 44);
+    this.sponsorLockup(this.images.cyberdefenders, ['CYBER', 'DEFENDERS'], 238, y, 60);
+    this.sponsorLockup(this.images.webverse, ['WEBVERSE', 'LABS'], 442, y, 60);
+    this.imageContain(this.images.apisec, 650, y, 184, 74);
+    this.imageContain(this.images.hackinghub, 865, y, 202, 52);
   }
 
   sponsorLockup(image, label, cx, cy, size) {
     const c = this.ctx;
     c.drawImage(image, cx - (size + 64) / 2, cy - size / 2, size, size);
-    this.text(label[0], cx - (size + 64) / 2 + size + 10, cy - 2, 15, NAVY, 700, { spacing: 0.2 });
-    this.text(label[1], cx - (size + 64) / 2 + size + 10, cy + 17, 15, NAVY, 700, { spacing: 0.2 });
+    this.text(label[0], cx - (size + 64) / 2 + size + 10, cy - 2, 16, NAVY, 700, { spacing: 0.2 });
+    this.text(label[1], cx - (size + 64) / 2 + size + 10, cy + 18, 16, NAVY, 700, { spacing: 0.2 });
   }
 
   imageContain(image, cx, cy, maxWidth, maxHeight) {

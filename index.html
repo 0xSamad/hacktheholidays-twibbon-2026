@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0F2C4C">
-  <meta name="description" content="Make your animated participant poster for Hack The Holidays CTF 2026. Add your photo and name, then download a looping 1080 × 1440 event pass.">
+  <meta name="description" content="Make your participant poster for Hack The Holidays CTF 2026. Add your photo and name, then download a sharp 1080 × 1440 PNG event pass.">
   <meta property="og:title" content="Make your mark. | Hack The Holidays CTF 2026">
-  <meta property="og:description" content="Create a looping cream, navy, and gold event pass for Hack The Holidays CTF 2026. 26 December · 8–11 PM PKT · Online · Free.">
+  <meta property="og:description" content="Create a cream, navy, and gold event pass for Hack The Holidays CTF 2026. 26 December · 8–11 PM PKT · Online · Free.">
   <meta property="og:type" content="website">
   <title>Make your mark. | Hack The Holidays CTF 2026</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -22,7 +22,6 @@
     <symbol id="download-icon" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
     <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></symbol>
     <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
-    <symbol id="plus-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   </svg>
   <a class="skip-link" href="#editor">Skip to poster editor</a>
   <header class="site-header shell">
@@ -42,7 +41,7 @@
       <div class="intro-copy">
         <p class="eyebrow"><span class="status-dot"></span> HACK THE HOLIDAYS CTF 2026 · PARTICIPANT STUDIO</p>
         <h1 id="page-title">Make your mark.<br><span>Capture the flag.</span><svg class="title-spark" viewBox="0 0 80 80" aria-hidden="true"><path d="m40 0 7 27 24-13-13 24 22 5-27 6 13 23-24-14-6 22-5-27L8 66l15-24L0 36l27-5L14 8l24 15Z"/></svg></h1>
-        <p class="intro-description">Add your photo and name, then download a four-second looping poster.<br>1080 × 1440. Made for the feed. Ready to share.</p>
+        <p class="intro-description">Add your photo and name, then download a sharp, share-ready poster.<br>1080 × 1440. Made for the feed. Ready to post.</p>
       </div>
       <div class="event-stamp" aria-label="Event details">
         <span class="stamp-label">SAVE THE DATE</span>
@@ -54,12 +53,12 @@
 
     <section id="editor" class="studio" aria-label="Participant poster editor">
       <div class="preview-column">
-        <div class="panel-heading"><span><i></i> YOUR POSTER, IN MOTION</span><span>LOOPING GIF / 3:4</span></div>
+        <div class="panel-heading"><span><i></i> YOUR POSTER PREVIEW</span><span>STATIC PNG / 3:4</span></div>
         <div class="poster-board" id="poster-board" aria-busy="true">
-          <canvas id="poster" width="1080" height="1440" aria-label="Your animated Hack The Holidays participant poster. Add a photo and name to personalize it." tabindex="0"></canvas>
+          <canvas id="poster" width="1080" height="1440" aria-label="Your Hack The Holidays participant poster. Add a photo and name to personalize it." tabindex="0"></canvas>
           <div id="loading" class="loading-state" role="status">Preparing your poster…</div>
         </div>
-        <div class="preview-note"><span>Snowfall, circuit pulses, one looping pass.</span><span class="quality-label">1080 × 1440 PX · GIF</span></div>
+        <div class="preview-note"><span>Sharp type, vivid logos, one share-ready pass.</span><span class="quality-label">1080 × 1440 PX · PNG</span></div>
       </div>
 
       <div class="editor-column">
@@ -90,7 +89,7 @@
             <button id="reset-photo" class="text-button" type="button"><svg class="icon"><use href="#reset-icon"/></svg> Reset photo position</button>
           </fieldset>
           <div class="download-section">
-            <div class="label-row"><span class="field-label">Your animated poster</span><span class="format-pill">3:4 · GIF</span></div>
+            <div class="label-row"><span class="field-label">Your poster</span><span class="format-pill">PNG · 3:4</span></div>
             <button id="download" class="button button-primary" type="button" disabled>Download my poster <svg class="icon"><use href="#download-icon"/></svg></button>
             <p id="editor-status" class="feedback" role="status" aria-live="polite">Add your photo and name to make your poster.</p>
           </div>
@@ -98,11 +97,16 @@
 
         <section class="share-card" aria-labelledby="share-title">
           <div class="card-title"><span class="step">02</span><h2 id="share-title">Share your pass.</h2></div>
-          <p>Download the GIF, copy the caption, and post it with your registration link.</p>
-          <details id="caption-details"><summary>View & edit your caption <svg class="icon"><use href="#plus-icon"/></svg></summary><label class="sr-only" for="caption">Social post caption</label><textarea id="caption" rows="13" spellcheck="true"></textarea></details>
-          <div class="share-actions"><button id="copy-caption" class="button button-light" type="button"><svg class="icon"><use href="#copy-icon"/></svg> Copy caption</button><a class="button button-dark" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer">Open LinkedIn <svg class="icon"><use href="#arrow"/></svg></a></div>
-          <button id="share-device" class="text-button" type="button" hidden disabled>Share GIF through your device <svg class="icon"><use href="#arrow"/></svg></button>
-          <p class="share-help">On LinkedIn, attach your downloaded GIF and paste the caption. Registration confirmation includes the event’s Discord and WhatsApp links.</p>
+          <p>Download the PNG, copy your caption, and post it with your registration link.</p>
+          <div class="caption-head">
+            <label class="field-label" for="caption">Post caption</label>
+            <button id="copy-caption" class="button button-light caption-copy" type="button"><svg class="icon"><use href="#copy-icon"/></svg> Copy caption</button>
+          </div>
+          <textarea id="caption" rows="16" spellcheck="true" aria-describedby="caption-hint"></textarea>
+          <p class="field-hint" id="caption-hint">Edit the caption if you like, then copy it before posting.</p>
+          <div class="share-actions"><a class="button button-dark" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer">Open LinkedIn <svg class="icon"><use href="#arrow"/></svg></a></div>
+          <button id="share-device" class="text-button" type="button" hidden disabled>Share PNG through your device <svg class="icon"><use href="#arrow"/></svg></button>
+          <p class="share-help">On LinkedIn, attach your downloaded PNG and paste the caption. Registration confirmation includes the event’s Discord and WhatsApp links.</p>
           <p id="share-status" class="feedback" role="status" aria-live="polite"></p>
         </section>
         <div class="registration-note"><span aria-hidden="true">↗</span><p>Ready to compete?<br><a data-event-link="registration" href="https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec" target="_blank" rel="noopener noreferrer">Register for Hack The Holidays CTF 2026</a></p></div>
@@ -120,6 +124,6 @@
     </section>
   </main>
   <footer class="site-footer shell"><span>© 2026 Peshawar Pentesters</span><span>26 December 2026 · Online · Free</span><a data-event-link="registration" href="https://script.google.com/macros/s/AKfycbypMPtUtelmRNOUHKReZgNyptZe0gsDGC74UK4yBlvhPgwS8SUB68eeGT7XAsnFRo53MQ/exec" target="_blank" rel="noopener noreferrer">Register free <svg class="icon"><use href="#arrow"/></svg></a></footer>
-  <noscript><p class="noscript">Enable JavaScript to personalize and download your animated poster.</p></noscript>
+  <noscript><p class="noscript">Enable JavaScript to personalize and download your poster.</p></noscript>
 </body>
 </html>
