@@ -6,7 +6,7 @@ A standalone, Vercel-ready poster maker for Peshawar Pentesters. Participants ad
 
 Participants can drag or zoom their photo, then download a **1080 × 1440 PNG** that keeps all text, logos, the portrait, and the QR crisp. A registration QR code is included in the event-details card. The social caption is always visible below the editor, can be edited, and has a one-click **Copy caption** button. The copy points to the event registration link and tells registrants to use its confirmation page for Discord and WhatsApp community links.
 
-The poster is rendered at full resolution with Canvas 2D and exported losslessly with `canvas.toBlob(..., 'image/png')`. There is no animation, frame encoding, worker, palette quantization, or compression artifact. Photos remain in browser memory. There are no uploads, accounts, analytics, remote image services, API calls, or runtime dependencies. Organizer and sponsor marks, fonts, and the registration QR are bundled with the project.
+The poster is rendered as a single static frame at full resolution with Canvas 2D and exported losslessly with `canvas.toBlob(..., 'image/png')`. There is no animation in the exported file, no frame encoding, worker, palette quantization, or compression artifact. Photos remain in browser memory. There are no uploads, accounts, analytics, remote image services, API calls, or runtime dependencies. Organizer and sponsor marks, fonts, and the registration QR are bundled with the project.
 
 ## Deploy on Vercel
 

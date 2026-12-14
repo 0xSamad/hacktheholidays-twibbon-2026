@@ -542,7 +542,7 @@ export class Poster {
     }
 
     const name = this.name.trim() || 'YOUR NAME';
-    this.fitText(name.toUpperCase(), cx, 958, PHOTO.width - 8, 48, NAVY, 700,
+    this.fitText(name.toUpperCase(), cx, 954, PHOTO.width - 8, 48, NAVY, 700,
       { align: 'center', spacing: -1.2 });
 
     const badgeText = 'HACK THE HOLIDAYS PARTICIPANT';
@@ -551,8 +551,8 @@ export class Poster {
     const badgeWidth = Math.min(card.width - 36, c.measureText(badgeText).width + 44);
     if ('letterSpacing' in c) c.letterSpacing = '0px';
     const badgeX = cx - badgeWidth / 2;
-    this.rounded(badgeX, 982, badgeWidth, 36, 18, CRIMSON, null);
-    this.text(badgeText, cx, 1006, 13, WHITE, 700, { align: 'center', spacing: 0.9 });
+    this.rounded(badgeX, 974, badgeWidth, 36, 18, CRIMSON, null);
+    this.text(badgeText, cx, 998, 13, WHITE, 700, { align: 'center', spacing: 0.9 });
   }
 
   placeholder() {
