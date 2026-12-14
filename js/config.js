@@ -8,18 +8,17 @@ export const EVENT = Object.freeze({
   linkedin: 'https://www.linkedin.com/company/peshawar-pentesters/',
 });
 
-export const CAPTION = `I’m competing in Hack The Holidays CTF 2026. ❄️🚩
+export const CAPTION = `Think you have what it takes to beat me on the leaderboard? Prove it. ❄️🚩
 
-Join me for three hours of web, API, and server-side challenges with Peshawar Pentesters.
+I’m stepping into the arena for Hack The Holidays CTF 2026—three hours of relentless web, API, and server-side challenges hosted by Peshawar Pentesters. No teams, no shortcuts—just pure skill against the clock.
 
 📅 Saturday, 26 December 2026
 🕗 8:00–11:00 PM PKT (15:00–18:00 UTC)
 🌐 Online · Free · Individual
 
 Supported by CyberDefenders, Webverse Labs, APIsec University, and HackingHub.
-Certificates of participation for all participants.
+🏆 Prizes for the top 10 participants + certificates for all competitors.
 
-🔗 Register free: ${EVENT.registration}
-After registering, check the confirmation page for the event Discord and WhatsApp communities.
+🔗 Accept the challenge & register free: ${EVENT.registration}
 
-#HackTheHolidaysCTF #PeshawarPentesters #CaptureTheFlag #Cybersecurity #WebSecurity #APISecurity #EthicalHacking`;
+#HackTheHolidaysCTF #PeshawarPentesters #CyberDefenders #WebverseLabs #APIsecUniversity #HackingHub #CaptureTheFlag #Cybersecurity #WebSecurity #APISecurity #EthicalHacking`;
